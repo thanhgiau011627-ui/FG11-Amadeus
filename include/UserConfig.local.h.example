@@ -1,0 +1,10 @@
+// Sao chép file này thành include/UserConfig.local.h để ghi đè thiết lập cho RIÊNG máy bạn.
+// UserConfig.local.h nằm trong .gitignore: sửa thoải mái, git pull không bao giờ báo xung đột.
+// Chỉ cần ghi những dòng muốn đổi (các #define bên dưới đều có giá trị mặc định trong code).
+
+// #define SPK_VOLUME_DEF 64      // âm lượng loa mặc định 0-100 (AudioDevice.cpp)
+// #define SPK_DITHER 0           // 1 = dither + định hình nhiễu khi đổi 16->8 bit (mặc định 0)
+// #define SPK_LPF 1              // 0 = tắt bộ lọc chống aliasing cho nhạc (để so sánh tiếng rè)
+// #define AMADEUS_MOUTH_MIN_MS 130   // thời gian giữ mỗi khung miệng khi AI nói (ms); tăng lên để màn hình cập nhật thưa hơn -> bớt nhiễu loa
+// #define AMADEUS_MOUTH_MAX_MS 220
+// #define TFT_BL_PWM_HZ 25000        // tần số PWM đèn nền (DisplayDevice.cpp); thử 5000 / 1000 / 25000 / 40000 để xem tiếng rè loa đổi thế nào

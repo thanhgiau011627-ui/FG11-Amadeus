@@ -1,0 +1,8 @@
+{
+  "name": "Amadeus OS",
+  "description": "Steins;Gate inspired AI companion, Divergence HUD, Wibu Laws gacha, Smart Home MQTT hub, Music player, and TV remote.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
