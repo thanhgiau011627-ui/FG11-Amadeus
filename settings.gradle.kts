@@ -19,5 +19,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Amadeus OS"
+rootProject.name = "Wibu Laws"
 include(":app")

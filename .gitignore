@@ -11,3 +11,4 @@
 .env
 *.apk
 *.aab
+*-debug.log

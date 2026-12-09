@@ -1,0 +1,146 @@
+{
+  "entities": {
+    "PlayerProfile": {
+      "title": "PlayerProfile",
+      "description": "Authenticated player profile, currency balances, pity state, card inventory counts, mastery stars, deck slots, and claimed bounties.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the owner" },
+        "displayName": { "type": "string", "description": "Public summoner nickname (1-40 chars)" },
+        "tokens": { "type": "integer", "description": "Summon tokens balance (0..10000000)" },
+        "shards": { "type": "integer", "description": "Awakening star shards balance (0..1000000)" },
+        "pityCount": { "type": "integer", "description": "Pity counter toward guaranteed SSR/UR (0..30)" },
+        "totalPulls": { "type": "integer", "description": "Lifetime summon count (0..1000000)" },
+        "arenaWins": { "type": "integer", "description": "Courtroom trial & boss victories (0..1000000)" },
+        "collectorPower": { "type": "integer", "description": "Calculated deck + codex collector power score" },
+        "dailyStreak": { "type": "integer", "description": "Consecutive daily bonus claim streak" },
+        "lastDailyEpochDay": { "type": "integer", "description": "UTC/local epoch day of last claimed daily gift" },
+        "activePersonaId": { "type": "string", "enum": ["kurisu", "frieren"] },
+        "wallpaperId": { "type": "string", "enum": ["default", "cosmic", "ahri"] },
+        "ownedCounts": { "type": "object", "description": "Map of cardId string -> owned copy count" },
+        "masteryStars": { "type": "object", "description": "Map of cardId string -> mastery level (1..5)" },
+        "activeDeckIds": { "type": "array", "description": "Up to 3 equipped card IDs for Arena battles" },
+        "claimedQuestIds": { "type": "array", "description": "IDs of completed and claimed quests" },
+        "unlockedWallpapers": { "type": "array", "description": "Unlocked background theme keys" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on create" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update" }
+      },
+      "required": [
+        "userId",
+        "displayName",
+        "tokens",
+        "shards",
+        "pityCount",
+        "totalPulls",
+        "arenaWins",
+        "collectorPower",
+        "dailyStreak",
+        "lastDailyEpochDay",
+        "activePersonaId",
+        "wallpaperId",
+        "ownedCounts",
+        "masteryStars",
+        "activeDeckIds",
+        "claimedQuestIds",
+        "unlockedWallpapers",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PullHistoryEntry": {
+      "title": "PullHistoryEntry",
+      "description": "Immutable gacha summon history entry for a player.",
+      "type": "object",
+      "properties": {
+        "cardId": { "type": "integer", "description": "Card number 1..37" },
+        "cardTopic": { "type": "string", "description": "Card title/topic (1..160 chars)" },
+        "rarityLabel": { "type": "string", "enum": ["N", "R", "SR", "SSR", "UR"] },
+        "bannerKey": { "type": "string", "enum": ["standard", "rateup", "daily", "fusion"] },
+        "firstDiscovery": { "type": "boolean", "description": "True if this pull unlocked the card for the first time" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on create" }
+      },
+      "required": [
+        "cardId",
+        "cardTopic",
+        "rarityLabel",
+        "bannerKey",
+        "firstDiscovery",
+        "createdAt"
+      ]
+    },
+    "TrialBattleRecord": {
+      "title": "TrialBattleRecord",
+      "description": "AI Courtroom Trial / Boss battle verdict record.",
+      "type": "object",
+      "properties": {
+        "bossId": { "type": "string" },
+        "bossName": { "type": "string" },
+        "playedCardId": { "type": "integer" },
+        "defenseArg": { "type": "string" },
+        "aiVerdict": { "type": "string" },
+        "personaId": { "type": "string", "enum": ["kurisu", "frieren"] },
+        "score": { "type": "integer" },
+        "victory": { "type": "boolean" },
+        "tokensEarned": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on create" }
+      },
+      "required": [
+        "bossId",
+        "bossName",
+        "playedCardId",
+        "defenseArg",
+        "aiVerdict",
+        "personaId",
+        "score",
+        "victory",
+        "tokensEarned",
+        "createdAt"
+      ]
+    },
+    "LeaderboardEntry": {
+      "title": "LeaderboardEntry",
+      "description": "Public Hall of Fame ranking card for signed-in players (contains no PII).",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "visibility": { "type": "string", "enum": ["public"] },
+        "displayName": { "type": "string" },
+        "collectorPower": { "type": "integer" },
+        "uniqueCards": { "type": "integer" },
+        "arenaWins": { "type": "integer" },
+        "signatureCardId": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId",
+        "visibility",
+        "displayName",
+        "collectorPower",
+        "uniqueCards",
+        "arenaWins",
+        "signatureCardId",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/PlayerProfile" },
+      "description": "Private player gacha inventory, currencies, deck, and quest progress."
+    },
+    "/users/{userId}/pullHistory/{pullId}": {
+      "schema": { "$ref": "#/entities/PullHistoryEntry" },
+      "description": "Append-only gacha summon history owned by userId."
+    },
+    "/users/{userId}/trials/{trialId}": {
+      "schema": { "$ref": "#/entities/TrialBattleRecord" },
+      "description": "Append-only AI Courtroom Trial verdicts owned by userId."
+    },
+    "/leaderboard/{userId}": {
+      "schema": { "$ref": "#/entities/LeaderboardEntry" },
+      "description": "Public Hall of Fame entries readable by signed-in summoners via visibility == 'public', writable only by owner."
+    }
+  }
+}

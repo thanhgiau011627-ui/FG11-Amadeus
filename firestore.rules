@@ -1,0 +1,202 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 1: Global Default-Deny Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    function isValidPlayerProfile(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 40 &&
+             data.tokens is int && data.tokens >= 0 && data.tokens <= 10000000 &&
+             data.shards is int && data.shards >= 0 && data.shards <= 1000000 &&
+             data.pityCount is int && data.pityCount >= 0 && data.pityCount <= 30 &&
+             data.totalPulls is int && data.totalPulls >= 0 && data.totalPulls <= 1000000 &&
+             data.arenaWins is int && data.arenaWins >= 0 && data.arenaWins <= 1000000 &&
+             data.collectorPower is int && data.collectorPower >= 0 && data.collectorPower <= 10000000 &&
+             data.dailyStreak is int && data.dailyStreak >= 0 && data.dailyStreak <= 36500 &&
+             data.lastDailyEpochDay is int && data.lastDailyEpochDay >= 0 && data.lastDailyEpochDay <= 100000 &&
+             data.activePersonaId is string && data.activePersonaId in ['kurisu', 'frieren'] &&
+             data.wallpaperId is string && data.wallpaperId in ['default', 'cosmic', 'ahri'] &&
+             data.ownedCounts is map && data.ownedCounts.size() <= 100 &&
+             data.masteryStars is map && data.masteryStars.size() <= 100 &&
+             data.activeDeckIds is list && data.activeDeckIds.size() <= 3 &&
+               (data.activeDeckIds.size() == 0 || data.activeDeckIds[0] is int) &&
+             data.claimedQuestIds is list && data.claimedQuestIds.size() <= 40 &&
+               (data.claimedQuestIds.size() == 0 || data.claimedQuestIds[0] is string) &&
+             data.unlockedWallpapers is list && data.unlockedWallpapers.size() <= 10 &&
+               (data.unlockedWallpapers.size() == 0 || data.unlockedWallpapers[0] is string);
+    }
+
+    function isValidPullHistory(data) {
+      return data.cardId is int && data.cardId >= 1 && data.cardId <= 37 &&
+             data.cardTopic is string && data.cardTopic.size() >= 1 && data.cardTopic.size() <= 160 &&
+             data.rarityLabel is string && data.rarityLabel in ['N', 'R', 'SR', 'SSR', 'UR'] &&
+             data.bannerKey is string && data.bannerKey in ['standard', 'rateup', 'daily', 'fusion'] &&
+             data.firstDiscovery is bool &&
+             isValidTimestamp(data.createdAt);
+    }
+
+    function isValidTrialBattle(data) {
+      return data.bossId is string && data.bossId.size() >= 1 && data.bossId.size() <= 40 &&
+             data.bossName is string && data.bossName.size() >= 1 && data.bossName.size() <= 60 &&
+             data.playedCardId is int && data.playedCardId >= 1 && data.playedCardId <= 37 &&
+             data.defenseArg is string && data.defenseArg.size() <= 300 &&
+             data.aiVerdict is string && data.aiVerdict.size() >= 1 && data.aiVerdict.size() <= 800 &&
+             data.personaId is string && data.personaId in ['kurisu', 'frieren'] &&
+             data.score is int && data.score >= 0 && data.score <= 100 &&
+             data.victory is bool &&
+             data.tokensEarned is int && data.tokensEarned >= 0 && data.tokensEarned <= 2000 &&
+             isValidTimestamp(data.createdAt);
+    }
+
+    function isValidLeaderboardEntry(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.visibility is string && data.visibility == 'public' &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 40 &&
+             data.collectorPower is int && data.collectorPower >= 0 && data.collectorPower <= 10000000 &&
+             data.uniqueCards is int && data.uniqueCards >= 0 && data.uniqueCards <= 37 &&
+             data.arenaWins is int && data.arenaWins >= 0 && data.arenaWins <= 1000000 &&
+             data.signatureCardId is int && data.signatureCardId >= 0 && data.signatureCardId <= 37;
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if isOwner(userId);
+
+      allow create: if isValidId(userId) &&
+                       isOwner(userId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'displayName', 'tokens', 'shards', 'pityCount',
+                         'totalPulls', 'arenaWins', 'collectorPower', 'dailyStreak',
+                         'lastDailyEpochDay', 'activePersonaId', 'wallpaperId',
+                         'ownedCounts', 'masteryStars', 'activeDeckIds',
+                         'claimedQuestIds', 'unlockedWallpapers', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'displayName', 'tokens', 'shards', 'pityCount',
+                         'totalPulls', 'arenaWins', 'collectorPower', 'dailyStreak',
+                         'lastDailyEpochDay', 'activePersonaId', 'wallpaperId',
+                         'ownedCounts', 'masteryStars', 'activeDeckIds',
+                         'claimedQuestIds', 'unlockedWallpapers', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidTimestamp(incoming().createdAt) &&
+                       isValidTimestamp(incoming().updatedAt) &&
+                       isValidPlayerProfile(incoming(), userId);
+
+      allow update: if isValidId(userId) &&
+                       isOwner(userId) &&
+                       isValidPlayerProfile(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       isValidTimestamp(incoming().updatedAt) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'displayName', 'tokens', 'shards', 'pityCount', 'totalPulls',
+                         'arenaWins', 'collectorPower', 'dailyStreak', 'lastDailyEpochDay',
+                         'activePersonaId', 'wallpaperId', 'ownedCounts', 'masteryStars',
+                         'activeDeckIds', 'claimedQuestIds', 'unlockedWallpapers', 'updatedAt'
+                       ]);
+
+      allow delete: if isValidId(userId) && isOwner(userId);
+
+      match /pullHistory/{pullId} {
+        allow get: if isValidId(userId) && isValidId(pullId) && isOwner(userId);
+        allow list: if isOwner(userId);
+
+        allow create: if isValidId(userId) &&
+                         isValidId(pullId) &&
+                         isOwner(userId) &&
+                         incoming().keys().hasAll([
+                           'cardId', 'cardTopic', 'rarityLabel', 'bannerKey', 'firstDiscovery', 'createdAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'cardId', 'cardTopic', 'rarityLabel', 'bannerKey', 'firstDiscovery', 'createdAt'
+                         ]) &&
+                         isValidPullHistory(incoming());
+
+        allow update: if false;
+        allow delete: if isValidId(userId) && isValidId(pullId) && isOwner(userId);
+      }
+
+      match /trials/{trialId} {
+        allow get: if isValidId(userId) && isValidId(trialId) && isOwner(userId);
+        allow list: if isOwner(userId);
+
+        allow create: if isValidId(userId) &&
+                         isValidId(trialId) &&
+                         isOwner(userId) &&
+                         incoming().keys().hasAll([
+                           'bossId', 'bossName', 'playedCardId', 'defenseArg',
+                           'aiVerdict', 'personaId', 'score', 'victory', 'tokensEarned', 'createdAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'bossId', 'bossName', 'playedCardId', 'defenseArg',
+                           'aiVerdict', 'personaId', 'score', 'victory', 'tokensEarned', 'createdAt'
+                         ]) &&
+                         isValidTrialBattle(incoming());
+
+        allow update: if false;
+        allow delete: if isValidId(userId) && isValidId(trialId) && isOwner(userId);
+      }
+    }
+
+    match /leaderboard/{userId} {
+      allow get: if isValidId(userId) && isSignedIn() &&
+                    (isOwner(userId) || (resource != null && existing().visibility == 'public'));
+      allow list: if isSignedIn() && existing().visibility == 'public';
+
+      allow create: if isValidId(userId) &&
+                       isOwner(userId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'visibility', 'displayName', 'collectorPower',
+                         'uniqueCards', 'arenaWins', 'signatureCardId', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'visibility', 'displayName', 'collectorPower',
+                         'uniqueCards', 'arenaWins', 'signatureCardId', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidTimestamp(incoming().createdAt) &&
+                       isValidTimestamp(incoming().updatedAt) &&
+                       isValidLeaderboardEntry(incoming(), userId);
+
+      allow update: if isValidId(userId) &&
+                       isOwner(userId) &&
+                       isValidLeaderboardEntry(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       isValidTimestamp(incoming().updatedAt) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'visibility', 'displayName', 'collectorPower', 'uniqueCards',
+                         'arenaWins', 'signatureCardId', 'updatedAt'
+                       ]);
+
+      allow delete: if isValidId(userId) && isOwner(userId);
+    }
+  }
+}
