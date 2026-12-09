@@ -1,3 +1,35 @@
 <resources>
     <string name="app_name">Amadeus OS</string>
+    <string name="boot_header">FG#11_AMADEUS_OS // BOOT</string>
+    <string name="boot_init_status">Initializing Neural Link...</string>
+    <string name="steins_gate_header">WORLD LINE DIVERGENCE</string>
+    <string name="steins_gate_sos">SOS</string>
+    <string name="home_codename">&gt; FG#11_AMADEUS_OS::DIVERG: 1.048596</string>
+    <string name="amadeus_cam_tag">LIVE_FEED // AMADEUS</string>
+    <string name="amadeus_status_connecting">CONNECTING</string>
+    <string name="amadeus_status_listen">LISTEN</string>
+    <string name="amadeus_status_user">USER</string>
+    <string name="amadeus_status_think">THINK</string>
+    <string name="amadeus_status_talk">TALK</string>
+    <string name="amadeus_status_muted">MUTED</string>
+    <string name="chat_title">AMADEUS // TERMINAL CHAT</string>
+    <string name="chat_input_hint">Transmit message to Amadeus...</string>
+    <string name="chat_send">TX</string>
+    <string name="chat_mic">MIC</string>
+    <string name="analog_title">DIVERGENCE RADAR // CHRONO</string>
+    <string name="volume_title">Q-VOLUME CALIBRATION</string>
+    <string name="volume_accept">ACCEPT</string>
+    <string name="volume_retry">NEXT QUESTION</string>
+    <string name="lab_title">FUTURE GADGET LAB // MEMBERS</string>
+    <string name="summon_title">WIBU LAWS // SUMMON</string>
+    <string name="summon_hint">TAP: x1 (200 TOK)  |  HOLD: x8 (1600 TOK)</string>
+    <string name="cards_title">WIBU LAWS // ARCHIVE</string>
+    <string name="smart_home_title">SMART HOME // MQTT HUB</string>
+    <string name="music_title">AUDIO // SPECTRUM PLAYER</string>
+    <string name="config_title">SYSTEM // CONFIG</string>
+    <string name="back">Back</string>
+    <string name="cancel">Cancel</string>
+    <string name="save">Save</string>
+    <string name="reset">Reset</string>
+    <string name="unlock">Unlock</string>
 </resources>
